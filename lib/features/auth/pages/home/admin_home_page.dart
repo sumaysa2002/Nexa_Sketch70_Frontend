@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:nexa_sketch/export.dart';
+import 'package:nexa_sketch/features/widgets/session_expiry_banner.dart';
 
 class Admin_Home_Page extends StatefulWidget {
 
@@ -303,6 +304,9 @@ class _Admin_Home_PageState extends State<Admin_Home_Page> {
                                                   ],
                                                 ),
                                               ),
+
+                                              // แถบเตือน: รอบการใช้งานระบบ (session)
+                                              const SessionExpiryBanner(),
 
                                               Expanded(
                                                 child: BlocBuilder<TaskCubit, TaskState>(

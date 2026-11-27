@@ -149,12 +149,21 @@ class AuthLocalRepository {
     ''');
   }
 
+  /// ── token เก็บใน FlutterSecureStorage ─────────────────────────────
+  Future<UserModel> _withStoredToken(UserModel user) async {
+    final token = await SpService().getToken();
+    return user.copyWith(token: token ?? '');
+  }
+
   /// ── การบันทึกข้อมูล User ผู้เข้าใช้งาน ─────────────────────────────
   Future<void> insertUser(UserModel userModel) async {
     final db = await database;
+
+    await db.delete(tableName, where: 'id != ?', whereArgs: [userModel.id]);
+
     await db.insert(
       tableName,
-      userModel.toMap(),
+      userModel.toMap()..['token'] = '',
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
@@ -166,7 +175,7 @@ class AuthLocalRepository {
     final List<Map<String, dynamic>> result = await db.query(tableName, limit: 1);
 
     if (result.isNotEmpty) {
-      return UserModel.fromMap(result.first);
+      return _withStoredToken(UserModel.fromMap(result.first));
     }
 
     return null;
@@ -177,7 +186,7 @@ class AuthLocalRepository {
     final db = await database;
     await db.update(
       tableName,
-      {...user.toMap(), 'is_updated_pending': 0},
+      {...user.toMap(), 'token': '', 'is_updated_pending': 0},
       where: 'id = ?',
       whereArgs: [user.id],
     );
@@ -270,7 +279,7 @@ class AuthLocalRepository {
     final db = await database;
     await db.update(
       tableName,
-      {...user.toMap(), 'is_updated_pending': 1},
+      {...user.toMap(), 'token': '', 'is_updated_pending': 1},
       where: 'id = ?',
       whereArgs: [user.id],
     );
@@ -285,7 +294,7 @@ class AuthLocalRepository {
       whereArgs: [1],
       limit: 1,
     );
-    return result.isNotEmpty ? UserModel.fromMap(result.first) : null;
+    return result.isNotEmpty ? _withStoredToken(UserModel.fromMap(result.first)) : null;
   }
 
 

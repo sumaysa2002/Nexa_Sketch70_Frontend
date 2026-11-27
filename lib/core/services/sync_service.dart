@@ -88,8 +88,14 @@ class SyncService with WidgetsBindingObserver {
   }
 
   /// ── sync ทุกอย่างที่ค้างอยู่ ─────────────────────────────────────
-  /// retryBlocked = true >> รวมรายการที่เคยเจอ error ถาวรด้วย (ใช้ตอนผู้ใช้กด sync เอง)
-  Future<SyncResult> syncAll(String token, {bool retryBlocked = false}) {
+  /// retryBlocked = true >> รวมรายการที่เคยเจอ error ถาวร (ใช้ตอนผู้ใช้กด sync เอง)
+  Future<SyncResult> syncAll(String token, {bool retryBlocked = false}) async {
+
+    if (!await SpService().tokenMatchesDataOwner()) {
+      if (kDebugMode) debugPrint('[SyncService] ข้ามการ sync: token ไม่ใช่ของเจ้าของข้อมูลที่ค้างในระบบ');
+      return SyncResult();
+    }
+
     final running = _running;
     if (running != null) {
       _rerun = true;

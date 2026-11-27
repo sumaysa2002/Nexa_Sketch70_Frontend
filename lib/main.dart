@@ -1,6 +1,11 @@
+import 'package:http/http.dart' as http;
 import 'package:nexa_sketch/export.dart';
 
-void main() async {
+void main() {
+  http.runWithClient(_bootstrap, () => SessionAwareClient());
+}
+
+Future<void> _bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
 
@@ -87,39 +92,45 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
-      buildWhen: (previous, current) {
-        return current is AuthLoggedIn || current is AuthInitial;
+    return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (previous, current) => current is AuthInitial,
+      listener: (context, state) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
       },
-      builder: (context, state) {
+      child: BlocBuilder<AuthCubit, AuthState>(
+        buildWhen: (previous, current) {
+          return current is AuthLoggedIn || current is AuthInitial;
+        },
+        builder: (context, state) {
 
-        if (state is AuthLoggedIn) {
-          final userStatus = state.userModel.status;
-          // admin
-          if (userStatus == 'admin') return BlocProvider(
-            create: (_) => BottomNavCubit(),
-            child: const AdminMainWrapper(),
-          );
-          // user
-          if (userStatus == 'user') return BlocProvider(
-            create: (_) => BottomNavCubit(),
-            child: const UserMainWrapper(),
-          );
-          // null
-          return BlocProvider(
-            create: (_) => BottomNavCubit(),
-            child: const NullUserMainWrapper(),
-          );
-        }
+          if (state is AuthLoggedIn) {
+            final userStatus = state.userModel.status;
+            // admin
+            if (userStatus == 'admin') return BlocProvider(
+              create: (_) => BottomNavCubit(),
+              child: const AdminMainWrapper(),
+            );
+            // user
+            if (userStatus == 'user') return BlocProvider(
+              create: (_) => BottomNavCubit(),
+              child: const UserMainWrapper(),
+            );
+            // null
+            return BlocProvider(
+              create: (_) => BottomNavCubit(),
+              child: const NullUserMainWrapper(),
+            );
+          }
 
-        if (state is AuthLoading) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
+          if (state is AuthLoading) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-        return const LoginPage();
-      },
+          return const LoginPage();
+        },
+      ),
     );
   }
 }

@@ -35,6 +35,7 @@ export 'package:nexa_sketch/core/constants/constants.dart';
 export 'package:nexa_sketch/core/services/app_exception.dart';
 export 'package:nexa_sketch/core/services/pending_point_image_service.dart';
 export 'package:nexa_sketch/core/services/secure_image.dart';
+export 'package:nexa_sketch/core/services/session_guard.dart';
 export 'package:nexa_sketch/core/services/sp_service.dart';
 export 'package:nexa_sketch/core/services/sync_service.dart';
 export 'package:nexa_sketch/core/services/thai_address_service.dart';
@@ -109,6 +110,7 @@ export 'package:nexa_sketch/features/auth/repository/trash_remote_repository.dar
 export 'package:nexa_sketch/features/widgets/date_format.dart';
 export 'package:nexa_sketch/features/widgets/phone_format.dart';
 export 'package:nexa_sketch/features/widgets/point_image_widget.dart';
+export 'package:nexa_sketch/features/widgets/session_expiry_banner.dart';
 export 'package:nexa_sketch/features/widgets/snackbar.dart';
 export 'package:nexa_sketch/features/widgets/calender/calendar.dart';
 export 'package:nexa_sketch/features/widgets/trash_widget.dart';

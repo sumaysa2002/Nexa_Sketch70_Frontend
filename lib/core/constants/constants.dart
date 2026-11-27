@@ -17,4 +17,10 @@ class Constants {
   // ngrok http 3000
   // static String backendUri = "https://d50c-1-10-131-100.ngrok-free.app";
 
+  /// ── ทดสอบด้วย Android Emulator ─────────────────
+  // static const String backendUri = String.fromEnvironment(
+  //   'BACKEND_URI',
+  //   defaultValue: 'http://10.0.2.2:3000',
+  // );
+
 }

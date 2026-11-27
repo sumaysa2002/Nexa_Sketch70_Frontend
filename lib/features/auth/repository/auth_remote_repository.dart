@@ -182,6 +182,9 @@ class AuthRemoteRepository {
     if (res.statusCode != 200) {
       _throwOtpFailure(res, 'รหัส OTP ไม่ถูกต้องหรือหมดอายุ');
     }
+
+    // เก็บวันหมดอายุสูงสุดของ session ไว้แสดงแถบเตือนในหน้า Home
+    await _saveSessionExpiry(res.body);
     return UserModel.fromJson(res.body);
   }
 
@@ -234,13 +237,30 @@ class AuthRemoteRepository {
       if (kDebugMode) debugPrint("getUserData status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
+        await _saveSessionExpiry(response.body); // อัปเดตวันหมดอายุสูงสุดของ session
         return UserModel.fromJson(response.body);
+      }
+
+      // token ถูกเพิกถอน/หมดอายุ >> ลบทิ้ง (ไม่แตะข้อมูลที่ยังไม่ได้ sync)
+      if (response.statusCode == 401) {
+        await spService.clearToken();
       }
 
       return null;
     } catch (e) {
       if (kDebugMode) debugPrint('getUserData error: $e');
       return await authLocalRepository.getUser();
+    }
+  }
+
+  /// ── เก็บวันหมดอายุสูงสุดของ session ──────────────────────
+  Future<void> _saveSessionExpiry(String body) async {
+    try {
+      final map = jsonDecode(body);
+      final raw = map is Map ? map['session_max_expires_at'] : null;
+      await spService.setSessionMaxExpiresAt(raw is String ? DateTime.tryParse(raw) : null);
+    } catch (e) {
+      if (kDebugMode) debugPrint('saveSessionExpiry error: $e');
     }
   }
 
@@ -319,6 +339,18 @@ class AuthRemoteRepository {
     if (res.statusCode != 200) {
       final data = jsonDecode(res.body);
       throw data['message'] ?? data['error'] ?? 'เปลี่ยนรหัสผ่านไม่สำเร็จ';
+    }
+  }
+
+  /// ── Logout >> เพิกถอน session ของเครื่องนี้ ──────────
+  Future<void> revokeTokenOnServer(String token) async {
+    try {
+      await http.post(
+        Uri.parse('${Constants.backendUri}/auth/logout'),
+        headers: {'x-auth-token': token},
+      ).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      if (kDebugMode) debugPrint('revokeTokenOnServer error: $e');
     }
   }
 
