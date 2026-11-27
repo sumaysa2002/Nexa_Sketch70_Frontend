@@ -16,6 +16,9 @@ class List_Point_Card extends StatelessWidget {
 
   String _orDash(String? v) => (v == null || v.trim().isEmpty) ? '-' : v;
 
+  String _meterOrDash(String? v) =>
+      (v == null || v.trim().isEmpty) ? '- m.' : '${v.trim()} m.';
+
   @override
   Widget build(BuildContext context) {
     final img = point.pointZoominImg;
@@ -116,8 +119,8 @@ class List_Point_Card extends StatelessWidget {
               const SizedBox(height: 8),
 
               /// COORDINATE
-              _InfoRow(label: 'Northing', value: _orDash("${point.northing} m.")),
-              _InfoRow(label: 'Easting', value: _orDash("${point.easting} m.")),
+              _InfoRow(label: 'Northing', value: _meterOrDash(point.northing)),
+              _InfoRow(label: 'Easting', value: _meterOrDash(point.easting)),
 
               const SizedBox(height: 8),
 
