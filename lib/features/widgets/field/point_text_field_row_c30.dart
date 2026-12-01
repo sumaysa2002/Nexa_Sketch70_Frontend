@@ -56,6 +56,9 @@ class _point_text_field_row_c30State extends State<point_text_field_row_c30> {
             controller: widget.controller,
             validator: widget.validator,
             keyboardType: widget.keyboardType,
+            readOnly: widget.readOnly,
+            canRequestFocus: !widget.readOnly,
+            enableInteractiveSelection: !widget.readOnly,
             style: const TextStyle(
               fontFamily: 'NotoSansThai',
               fontSize: 16,

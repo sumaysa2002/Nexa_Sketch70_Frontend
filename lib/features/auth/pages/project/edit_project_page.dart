@@ -625,7 +625,11 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
   }
 
 
-  void check_Edit_Project() {
+  /// กำลังบันทึก >> แสดง overlay loading
+  bool _submitting = false;
+
+  Future<void> check_Edit_Project() async {
+    if (_submitting) return; // กันกดซ้ำ
 
     // เลื่อนไปช่องที่ validation ไม่ถูกต้อง
     if (!formKey.currentState!.validate()) {
@@ -648,6 +652,9 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
       return trimmed.isEmpty ? null : trimmed;
     }
 
+    setState(() => _submitting = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
 
     context.read<TaskCubit>().updateProject(
       token:            token,
@@ -672,6 +679,7 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
 
   /// ── ยืนยันก่อนออกจากหน้า ──────────────────
   Future<void> _confirmLeave() async {
+    if (_submitting) return; // กำลังบันทึกอยู่ >> ไม่ให้ออก
     FocusScope.of(context).unfocus();
     final leave = await showDialog<bool>(
       context: context,
@@ -702,6 +710,11 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
       child: BlocListener<TaskCubit, TaskState>(
         listener: (context, state) {
 
+          if (state is UpdateProjectSuccess ||
+              state is ProjectError) {
+            if (mounted && _submitting) setState(() => _submitting = false);
+          }
+
           /// แก้ไขโครงการสำเร็จ
           if (state is UpdateProjectSuccess) {
             showDialog(
@@ -729,327 +742,333 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
         },
 
         child: Scaffold(
-          body: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF18181C),
-                  Color(0xFF18181C),
-                  Color(0xFF505050),
-                  Color(0xFF505050),
-                  Color(0xFF505050),
-                  Color(0xFF505050),
-                  Color(0xFF505050),
-                ],
-              ),
-            ),
-
-            child: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-
-                  const SizedBox(height: 20),
-
-                  w_text_big(
-                    name: 'Edit Project',
-                    font_Size: 36,
-                    color: Colors.white,
-                    shadow_color: Colors.black,
+          body: Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF18181C),
+                      Color(0xFF18181C),
+                      Color(0xFF505050),
+                      Color(0xFF505050),
+                      Color(0xFF505050),
+                      Color(0xFF505050),
+                      Color(0xFF505050),
+                    ],
                   ),
+                ),
 
-                  const SizedBox(height: 40),
+                child: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
 
-                  Expanded(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Container(
-                            width: double.infinity,
-                            height: double.infinity,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(30),
-                                topRight: Radius.circular(30),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, -2),
+                      const SizedBox(height: 20),
+
+                      w_text_big(
+                        name: 'Edit Project',
+                        font_Size: 36,
+                        color: Colors.white,
+                        shadow_color: Colors.black,
+                      ),
+
+                      const SizedBox(height: 40),
+
+                      Expanded(
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Container(
+                                width: double.infinity,
+                                height: double.infinity,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(30),
+                                    topRight: Radius.circular(30),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 10,
+                                      offset: Offset(0, -2),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: SingleChildScrollView(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.fromLTRB(40, 40, 40, 40),
-                              child: Form(
-                                key: formKey,
-                                child: Column(
-                                  children: [
-
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        SizedBox(
-                                          width: 120,
-                                          height: 110,
-                                          child: text_field_column_c5(
-                                            name: "ID โครงการ",
-                                            controller: name_project_id_Controller,
-                                            hintText: "Project ID",
-                                            validator: (value) {
-
-                                            },
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 10.0),
-
-                                        Expanded(
-                                          child: text_field_column_c5(
-                                            name: "ชื่อโครงการ",
-                                            controller: project_name_Controller,
-                                            hintText: "Name",
-                                            maxLines: null,
-                                            validator: (value) {
-                                              if (value == null || value.isEmpty) {
-                                                return 'กรุณาระบุชื่อโครงการ';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    const SizedBox(height: 10.0),
-
-                                    text_field_column_c5(
-                                      name: "รายละเอียดโครงการ",
-                                      controller: project_details_Controller,
-                                      hintText: "รายละเอียดโครงการ",
-                                      keyboardType: TextInputType.multiline,
-                                      maxLines: null,
-                                      minLines: 3,
-                                      validator: (value) {
-
-                                      },
-                                    ),
-
-                                    const SizedBox(height: 10.0),
-
-                                    provinceSelector(context, setState),
-
-                                    const SizedBox(height: 25.0),
-
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: dropdown_field_c5(
-                                            name: "Sensor",
-                                            hintText: "Sensor",
-                                            value: sensor,
-                                            items: ['Satellites', 'UAVs', 'MMS'],
-                                            onChanged: (val) => setState(() => sensor = val),
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 10.0),
-
-                                        Expanded(
-                                          child: text_field_column_c5(
-                                            name: "Ground Sample Distance (GSD)",
-                                            controller: gsd_num_Controller,
-                                            hintText: "กรอกค่า GSD",
-                                            keyboardType: TextInputType.number,
-                                            inputFormatters: [
-                                              FilteringTextInputFormatter.digitsOnly,
-                                            ],
-                                            validator: (value) {
-                                              if (value != null && value.isNotEmpty) {
-                                                if (int.tryParse(value) == null) {
-                                                  return 'กรุณาระบุเป็นจำนวนเต็มเท่านั้น';
-                                                }
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 10.0),
-
-                                        SizedBox(
-                                          width: 120,
-                                          height: 110,
-                                          child: dropdown_field_c5(
-                                            name: "",
-                                            hintText: "หน่วย",
-                                            value: gsd_unit,
-                                            items: ['cm.', 'm.'],
-                                            onChanged: (val) => setState(() => gsd_unit = val),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    const SizedBox(height: 10.0),
-
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: dropdown_field_c5(
-                                            name: "วิธีการรังวัดหลัก",
-                                            value: survey_main,
-                                            items: ['Static', 'Kinematic'],
-                                            onChanged: (val) {
-                                              setState(() {
-                                                survey_main = val;
-                                                survey_sub = null;
-                                              });
-                                            },
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 10.0),
-
-                                        Expanded(
-                                          child: dropdown_field_c5(
-                                            name: "วิธีการรังวัดย่อย",
-                                            value: survey_sub,
-                                            items: survey_main == 'Static'
-                                                ? ['Static', 'Fast Static']
-                                                : survey_main == 'Kinematic'
-                                                ? ['RTK', 'NRTK']
-                                                : [],
-                                            onChanged: (val) => setState(() => survey_sub = val),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    const SizedBox(height: 10.0),
-
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: text_field_date_column(
-                                            name: "วันเริ่มต้นการสำรวจ",
-                                            hint_Text: displayDate(start_date),
-                                            controller: project_start_date_Controller,
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 10.0),
-
-                                        Expanded(
-                                          child: text_field_date_column(
-                                            name: "วันสิ้นสุดการสำรวจ",
-                                            hint_Text: displayDate(end_date),
-                                            controller: project_end_date_Controller,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    const SizedBox(height: 10.0),
-
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Calendar(
-                                            Date_name: start_date,
-                                            Date_Selected: start_date_Selected,
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 20.0),
-
-                                        Expanded(
-                                          child: Calendar(
-                                            Date_name: end_date,
-                                            Date_Selected: end_date_Selected,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    const SizedBox(height: 25.0),
-
-                                    /// Member Selector
-                                    memberSelector(context, setState),
-
-                                    const SizedBox(height: 20.0),
-
-                                    text_field_column_c5(
-                                      name: "หมายเหตุเพิ่มเติม",
-                                      controller: project_note_Controller,
-                                      hintText: "-",
-                                      keyboardType: TextInputType.multiline,
-                                      maxLines: null,
-                                      minLines: 3,
-                                      validator: (value) {},
-                                    ),
-
-                                    const SizedBox(height: 30.0),
-
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                child: SingleChildScrollView(
+                                  controller: _scrollController,
+                                  padding: const EdgeInsets.fromLTRB(40, 40, 40, 40),
+                                  child: Form(
+                                    key: formKey,
+                                    child: Column(
                                       children: [
 
-                                        SizedBox(
-                                          width: MediaQuery.of(context).size.width / 2.5,
-                                          child: button_icon(
-                                            name: 'Cancel',
-                                            name_size: 16,
-                                            icon: Icons.close,
-                                            icon_size: 20,
-                                            onPressed: _confirmLeave,
-                                          ),
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            SizedBox(
+                                              width: 120,
+                                              height: 110,
+                                              child: text_field_column_c5(
+                                                name: "ID โครงการ",
+                                                controller: name_project_id_Controller,
+                                                hintText: "Project ID",
+                                                validator: (value) {
+
+                                                },
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            Expanded(
+                                              child: text_field_column_c5(
+                                                name: "ชื่อโครงการ",
+                                                controller: project_name_Controller,
+                                                hintText: "Name",
+                                                maxLines: null,
+                                                validator: (value) {
+                                                  if (value == null || value.isEmpty) {
+                                                    return 'กรุณาระบุชื่อโครงการ';
+                                                  }
+                                                  return null;
+                                                },
+                                              ),
+                                            ),
+                                          ],
                                         ),
 
-                                        const SizedBox(width: 10.0),
+                                        const SizedBox(height: 10.0),
 
-                                        BlocBuilder<TaskCubit, TaskState>(
-                                          builder: (context, state) {
-                                            final isLoading = state is ProjectLoading;
-                                            return SizedBox(
+                                        text_field_column_c5(
+                                          name: "รายละเอียดโครงการ",
+                                          controller: project_details_Controller,
+                                          hintText: "รายละเอียดโครงการ",
+                                          keyboardType: TextInputType.multiline,
+                                          maxLines: null,
+                                          minLines: 3,
+                                          validator: (value) {
+
+                                          },
+                                        ),
+
+                                        const SizedBox(height: 10.0),
+
+                                        provinceSelector(context, setState),
+
+                                        const SizedBox(height: 25.0),
+
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: dropdown_field_c5(
+                                                name: "Sensor",
+                                                hintText: "Sensor",
+                                                value: sensor,
+                                                items: ['Satellites', 'UAVs', 'MMS'],
+                                                onChanged: (val) => setState(() => sensor = val),
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            Expanded(
+                                              child: text_field_column_c5(
+                                                name: "Ground Sample Distance (GSD)",
+                                                controller: gsd_num_Controller,
+                                                hintText: "กรอกค่า GSD",
+                                                keyboardType: TextInputType.number,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter.digitsOnly,
+                                                ],
+                                                validator: (value) {
+                                                  if (value != null && value.isNotEmpty) {
+                                                    if (int.tryParse(value) == null) {
+                                                      return 'กรุณาระบุเป็นจำนวนเต็มเท่านั้น';
+                                                    }
+                                                  }
+                                                  return null;
+                                                },
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            SizedBox(
+                                              width: 120,
+                                              height: 110,
+                                              child: dropdown_field_c5(
+                                                name: "",
+                                                hintText: "หน่วย",
+                                                value: gsd_unit,
+                                                items: ['cm.', 'm.'],
+                                                onChanged: (val) => setState(() => gsd_unit = val),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        const SizedBox(height: 10.0),
+
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: dropdown_field_c5(
+                                                name: "วิธีการรังวัดหลัก",
+                                                value: survey_main,
+                                                items: ['Static', 'Kinematic'],
+                                                onChanged: (val) {
+                                                  setState(() {
+                                                    survey_main = val;
+                                                    survey_sub = null;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            Expanded(
+                                              child: dropdown_field_c5(
+                                                name: "วิธีการรังวัดย่อย",
+                                                value: survey_sub,
+                                                items: survey_main == 'Static'
+                                                    ? ['Static', 'Fast Static']
+                                                    : survey_main == 'Kinematic'
+                                                    ? ['RTK', 'NRTK']
+                                                    : [],
+                                                onChanged: (val) => setState(() => survey_sub = val),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        const SizedBox(height: 10.0),
+
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: text_field_date_column(
+                                                name: "วันเริ่มต้นการสำรวจ",
+                                                hint_Text: displayDate(start_date),
+                                                controller: project_start_date_Controller,
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            Expanded(
+                                              child: text_field_date_column(
+                                                name: "วันสิ้นสุดการสำรวจ",
+                                                hint_Text: displayDate(end_date),
+                                                controller: project_end_date_Controller,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        const SizedBox(height: 10.0),
+
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Calendar(
+                                                Date_name: start_date,
+                                                Date_Selected: start_date_Selected,
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 20.0),
+
+                                            Expanded(
+                                              child: Calendar(
+                                                Date_name: end_date,
+                                                Date_Selected: end_date_Selected,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        const SizedBox(height: 25.0),
+
+                                        /// Member Selector
+                                        memberSelector(context, setState),
+
+                                        const SizedBox(height: 20.0),
+
+                                        text_field_column_c5(
+                                          name: "หมายเหตุเพิ่มเติม",
+                                          controller: project_note_Controller,
+                                          hintText: "-",
+                                          keyboardType: TextInputType.multiline,
+                                          maxLines: null,
+                                          minLines: 3,
+                                          validator: (value) {},
+                                        ),
+
+                                        const SizedBox(height: 30.0),
+
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+
+                                            SizedBox(
                                               width: MediaQuery.of(context).size.width / 2.5,
-                                              child: isLoading
-                                                  ? const Center(child: CircularProgressIndicator())
-                                                  : button_icon(
+                                              child: button_icon(
+                                                name: 'Cancel',
+                                                name_size: 16,
+                                                icon: Icons.close,
+                                                icon_size: 20,
+                                                onPressed: _confirmLeave,
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 10.0),
+
+                                            SizedBox(
+                                              width: MediaQuery.of(context).size.width / 2.5,
+                                              child: button_icon(
                                                 name: 'Save',
                                                 name_size: 16,
                                                 icon: Icons.save_alt_outlined,
                                                 icon_size: 20,
                                                 onPressed: check_Edit_Project,
                                               ),
-                                            );
-                                          },
+                                            ),
+                                          ],
                                         ),
+
                                       ],
                                     ),
-
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
 
-                ],
+                    ],
+                  ),
+                ),
               ),
-            ),
+
+              // overlay loading เต็มจอ
+              if (_submitting)
+                const Positioned.fill(
+                  child: ColoredBox(
+                    color: Color(0x40000000),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

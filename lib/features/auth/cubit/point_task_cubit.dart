@@ -71,9 +71,12 @@ class PointTaskCubit extends Cubit<PointTaskState> {
 
     String? pointNote,
   }) async {
-    try {
-      emit(PointTaskLoading());
+    emit(PointTaskLoading());
 
+    // loading >> ให้แสดงอย่างน้อย 600 ms
+    final minLoading = Future<void>.delayed(const Duration(milliseconds: 600));
+
+    try {
       final point = await pointtaskRemoteRepository.createPoint(
           token:               token,
           projectId:           projectId,
@@ -123,8 +126,10 @@ class PointTaskCubit extends Cubit<PointTaskState> {
           pointNote: pointNote
       );
 
+      await minLoading;
       emit(CreatePointSuccess(point));
     } catch (e) {
+      await minLoading;
       emit(PointTaskError(safeErrorMessage(e)));
     }
   }
