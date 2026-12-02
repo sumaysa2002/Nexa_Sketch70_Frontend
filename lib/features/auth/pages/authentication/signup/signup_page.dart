@@ -436,6 +436,11 @@ class _SignupPageState extends State<SignupPage> {
                                                   return 'กรุณาระบุรหัสผ่าน';
                                                 }
 
+                                                // ห้ามมีช่องว่าง
+                                                if (RegExp(r'\s').hasMatch(value)) {
+                                                  return 'รหัสผ่านต้องไม่มีช่องว่าง';
+                                                }
+
                                                 if (value.length < 6) {
                                                   return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
                                                 }

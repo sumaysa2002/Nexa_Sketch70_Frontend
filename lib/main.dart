@@ -58,6 +58,11 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Nexa Sketch',
       theme: ThemeData(
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Colors.black,
+          selectionHandleColor: Colors.black,
+          selectionColor: Color(0x33000000),
+        ),
         progressIndicatorTheme: const ProgressIndicatorThemeData(
           color: Color(0xFF18181C),
         ),

@@ -173,6 +173,11 @@ class _Reset_Password_PageState extends State<Reset_Password_Page> {
                                 return 'กรุณาระบุรหัสผ่าน';
                               }
 
+                              // ห้ามมีช่องว่าง
+                              if (RegExp(r'\s').hasMatch(value)) {
+                                return 'รหัสผ่านต้องไม่มีช่องว่าง';
+                              }
+
                               if (value.length < 6) {
                                 return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
                               }
