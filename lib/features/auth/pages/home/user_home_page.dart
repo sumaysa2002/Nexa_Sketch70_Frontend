@@ -85,17 +85,9 @@ class _User_Home_PageState extends State<User_Home_Page> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF18181C),
-              Color(0xFF505050),
-            ],
-          ),
-        ),
+        color: Colors.white,
         child: SafeArea(
+          top: false,
           child: Column(
             children: [
               BlocBuilder<AuthCubit, AuthState>(
@@ -106,98 +98,121 @@ class _User_Home_PageState extends State<User_Home_Page> {
                       child: Column(
                         children: [
 
-                          const SizedBox(height: 30),
-
-                          /// รูปโปรไฟล์
-                          if (user.profileImg != null)
-                            Stack(
-                              children: [
-                                Container(
-                                  width: 80.0,
-                                  height: 80.0,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 3.0),
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 35,
-                                    backgroundImage: NetworkImage(SecureImage.profileUrl(user.profileImg), headers: SecureImage.authHeaders,
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 5,
-                                  right: 4,
-                                  child: Container(
-                                    width: 16,
-                                    height: 16,
-                                    decoration: BoxDecoration(
-                                      color: _isOnline
-                                          ? const Color(0xFF70FB54)
-                                          : Colors.red,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 3.0),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            Stack(
-                              children: [
-                                Container(
-                                  width: 80.0,
-                                  height: 80.0,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 3.0),
-                                    color: Colors.grey.shade200,
-                                  ),
-                                  child: const Icon(
-                                    Icons.person_outline,
-                                    size: 50,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 5,
-                                  right: 4,
-                                  child: Container(
-                                    width: 16,
-                                    height: 16,
-                                    decoration: BoxDecoration(
-                                      color: _isOnline
-                                          ? const Color(0xFF70FB54)
-                                          : Colors.red,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 3.0),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          /// ส่วนหัว
+                          Container(
+                            width: double.infinity,
+                            height: 160 + MediaQuery.paddingOf(context).top,
+                            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF18181C),
+                              image: DecorationImage(
+                                image: AssetImage('assets/images/home_bg_4.png'),
+                                fit: BoxFit.cover,
+                              ),
                             ),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(90, 0, 0, 0),
+                                child: Row(
+                                  children: [
 
-                          const SizedBox(height: 20),
+                                    /// รูปโปรไฟล์
+                                    // วงชั้นนอก
+                                    Container(
+                                      padding: const EdgeInsets.all(20), // ระยะห่างระหว่างวงนอกกับรูป
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0x8018181C),
+                                          width: 2,
+                                        ),
+                                      ),
 
-                          w_text_thai_notosansthai(
-                            name: "${user.firstName} ${user.lastName}",
-                            fontWeight: FontWeight.w700,
-                            font_Size: 22,
-                            color: Colors.white,
+                                      // รูป + จุดสถานะ
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            width: 80.0,
+                                            height: 80.0,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: user.profileImg != null ? Colors.grey.shade800 : Colors.white,
+                                                width: 3.0,
+                                              ),
+                                              color: user.profileImg != null ? null : Colors.grey.shade200,
+                                            ),
+                                            child: user.profileImg != null
+                                                ? CircleAvatar(
+                                              radius: 35,
+                                              backgroundImage: NetworkImage(
+                                                SecureImage.profileUrl(user.profileImg),
+                                                headers: SecureImage.authHeaders,
+                                              ),
+                                            )
+                                                : const Icon(Icons.person_outline, size: 50, color: Colors.grey),
+                                          ),
+
+                                          // จุดสถานะออนไลน์
+                                          Positioned(
+                                            bottom: 5,
+                                            right: 4,
+                                            child: Container(
+                                              width: 16,
+                                              height: 16,
+                                              decoration: BoxDecoration(
+                                                color: _isOnline
+                                                    ? const Color(0xFF70FB54)
+                                                    : Colors.red,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(color: Colors.grey.shade800, width: 3.0),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    const SizedBox(width: 20),
+
+                                    Flexible(
+                                      child: SizedBox(
+                                        width: 280,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+
+                                            w_text_thai_notosansthai(
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              name: "${user.titleName} ${user.firstName} ${user.lastName}",
+                                              fontWeight: FontWeight.w700,
+                                              font_Size: 22,
+                                              color: Color(0xFF18181C),
+                                            ),
+
+                                            const SizedBox(height: 10),
+
+                                            w_text_thai_notosansthai(
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              name: (user.jobDepartment == null || user.jobDepartment!.isEmpty)
+                                                  ? "ไม่ทราบสังกัดหน่วยงาน"
+                                                  : user.jobDepartment!,
+                                              font_Size: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey.shade800,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-
-                          const SizedBox(height: 10),
-
-                          w_text_thai_notosansthai(
-                            name: (user.jobDepartment == null || user.jobDepartment!.isEmpty)
-                                ? "ไม่ทราบสังกัดหน่วยงาน"
-                                : user.jobDepartment!,
-                            font_Size: 16,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                          ),
-
-                          const SizedBox(height: 20),
 
                           /// Body
                           Expanded(
@@ -207,92 +222,117 @@ class _User_Home_PageState extends State<User_Home_Page> {
                               children: [
 
                                 Positioned.fill(
-                                  top: 10,
-                                  child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(15, 0, 15, 10),
-                                    child: Container(
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(50),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(10.0),
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
+                                  child: Container(
+                                    width: double.infinity,
+                                    color: Colors.white,
+                                    child: Padding(
+                                      padding: EdgeInsets.fromLTRB(15, 10, 15, 20),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
 
-                                            /// ค้นหา
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                                              child: TextField(
-                                                controller: _searchController,
-                                                onChanged: (value) {
-                                                  setState(() {
-                                                    _searchQuery = value.toLowerCase();
-                                                  });
-                                                },
-                                                style: const TextStyle(
+                                          /// ค้นหา
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                                            child: TextField(
+                                              controller: _searchController,
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  _searchQuery = value.toLowerCase();
+                                                });
+                                              },
+                                              style: const TextStyle(
+                                                fontFamily: 'NotoSansThai',
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w500,
+                                                color: Color(0xFF18181C),
+                                              ),
+                                              decoration: InputDecoration(
+                                                hintText: "ค้นหาชื่อโครงการ",
+                                                hintStyle: const TextStyle(
                                                   fontFamily: 'NotoSansThai',
                                                   fontSize: 14,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Color(0xFF18181C),
+                                                  color: Colors.grey,
                                                 ),
-                                                decoration: InputDecoration(
-                                                  hintText: "ค้นหาชื่อโครงการ",
-                                                  hintStyle: const TextStyle(
-                                                    fontFamily: 'NotoSansThai',
-                                                    fontSize: 14,
-                                                    color: Colors.grey,
-                                                  ),
-                                                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                                                  filled: true,
-                                                  fillColor: Colors.grey.shade100,
-                                                  contentPadding: const EdgeInsets.symmetric(
-                                                      horizontal: 16, vertical: 10),
-                                                  border: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(50),
-                                                    borderSide: BorderSide.none,
-                                                  ),
+                                                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                                                filled: true,
+                                                fillColor: Colors.grey.shade100,
+                                                contentPadding: const EdgeInsets.symmetric(
+                                                    horizontal: 16, vertical: 10),
+                                                border: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(50),
+                                                  borderSide: BorderSide.none,
                                                 ),
                                               ),
                                             ),
+                                          ),
 
-                                            // แถบเตือน: รอบการใช้งานระบบ (session)
-                                            const SessionExpiryBanner(),
+                                          // แถบเตือน: รอบการใช้งานระบบ (session)
+                                          const SessionExpiryBanner(),
 
-                                            Expanded(
-                                              child: BlocBuilder<TaskCubit, TaskState>(
-                                                builder: (context, state) {
+                                          Expanded(
+                                            child: BlocBuilder<TaskCubit, TaskState>(
+                                              builder: (context, state) {
 
-                                                  // loading
-                                                  if (state is ProjectLoading) {
-                                                    return const Center(
-                                                      child: CircularProgressIndicator(color: Color(0xFF18181C)),
-                                                    );
-                                                  }
+                                                // loading
+                                                if (state is ProjectLoading) {
+                                                  return const Center(
+                                                    child: CircularProgressIndicator(color: Color(0xFF18181C)),
+                                                  );
+                                                }
 
-                                                  // error
-                                                  if (state is ProjectError) {
+                                                // error
+                                                if (state is ProjectError) {
+                                                  return Center(
+                                                    child: Text(
+                                                      state.error,
+                                                      style: const TextStyle(
+                                                        fontFamily: 'NotoSansThai',
+                                                        color: Colors.red,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+
+                                                /// รายชื่อโครงการ
+                                                if (state is GetProjectsSuccess) {
+
+                                                  // ไม่มีโครงการ
+                                                  if (state.projects.isEmpty) {
                                                     return Center(
-                                                      child: Text(
-                                                        state.error,
-                                                        style: const TextStyle(
-                                                          fontFamily: 'NotoSansThai',
-                                                          color: Colors.red,
-                                                        ),
+                                                      child: Column(
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          Icon(Icons.folder_copy_rounded,
+                                                              size: 64, color: Colors.grey.shade300),
+                                                          const SizedBox(height: 12),
+                                                          Text(
+                                                            'ไม่มีโครงการในระบบ',
+                                                            style: TextStyle(
+                                                              fontFamily: 'NotoSansThai',
+                                                              fontSize: 16,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ],
                                                       ),
                                                     );
                                                   }
 
-                                                  /// รายชื่อโครงการ
                                                   if (state is GetProjectsSuccess) {
 
-                                                    // ไม่มีโครงการ
-                                                    if (state.projects.isEmpty) {
+                                                    // กรองตาม _searchQuery (การค้นหา)
+                                                    final filtered = state.projects.where((pj) {
+                                                      if (_searchQuery.isEmpty) return true;
+                                                      final nameMatch = pj.projectName.toLowerCase().contains(_searchQuery);
+                                                      final provinceMatch = (pj.province ?? '').toLowerCase().contains(_searchQuery);
+                                                      return nameMatch || provinceMatch;
+                                                    }).toList();
+
+                                                    if (filtered.isEmpty) {
                                                       return const Center(
                                                         child: Text(
-                                                          'ไม่มีโครงการในระบบ',
+                                                          'ไม่พบโครงการที่ค้นหา',
                                                           style: TextStyle(
                                                             fontFamily: 'NotoSansThai',
                                                             fontSize: 16,
@@ -302,86 +342,49 @@ class _User_Home_PageState extends State<User_Home_Page> {
                                                       );
                                                     }
 
-                                                    if (state is GetProjectsSuccess) {
-
-                                                      // กรองตาม _searchQuery (การค้นหา)
-                                                      final filtered = state.projects.where((pj) {
-                                                        if (_searchQuery.isEmpty) return true;
-                                                        final nameMatch = pj.projectName.toLowerCase().contains(_searchQuery);
-                                                        final provinceMatch = (pj.province ?? '').toLowerCase().contains(_searchQuery);
-                                                        return nameMatch || provinceMatch;
-                                                      }).toList();
-
-                                                      if (filtered.isEmpty) {
-                                                        return const Center(
-                                                          child: Text(
-                                                            'ไม่พบโครงการที่ค้นหา',
-                                                            style: TextStyle(
-                                                              fontFamily: 'NotoSansThai',
-                                                              fontSize: 16,
-                                                              color: Colors.grey,
-                                                            ),
-                                                          ),
+                                                    return ListView.builder(
+                                                      padding: const EdgeInsets.only(bottom: 20),
+                                                      itemCount: filtered.length,
+                                                      itemBuilder: (context, index) {
+                                                        final pj = filtered[index];
+                                                        return List_Project_Card(
+                                                          userRole:    pj.userRole,
+                                                          projectName: pj.projectName,
+                                                          startDate:   pj.projectStartDate != null
+                                                              ? DateTime.parse(pj.projectStartDate!)
+                                                              : DateTime.now(),
+                                                          endDate:     pj.projectEndDate != null
+                                                              ? DateTime.parse(pj.projectEndDate!)
+                                                              : DateTime.now(),
+                                                          provinces:   pj.province != null
+                                                              ? pj.province!.split(', ')
+                                                              : [],
+                                                          onTap: () {
+                                                            if (pj.userRole == 'Editor') {
+                                                              Navigator.of(context).push(
+                                                                User_Project_Detail_Editor_Page.route(pj),
+                                                              );
+                                                            } else {
+                                                              Navigator.of(context).push(
+                                                                User_Project_Detail_Viewer_Page.route(pj),
+                                                              );
+                                                            }
+                                                          },
                                                         );
-                                                      }
-
-                                                      return ListView.builder(
-                                                        padding: const EdgeInsets.only(bottom: 20),
-                                                        itemCount: filtered.length,
-                                                        itemBuilder: (context, index) {
-                                                          final pj = filtered[index];
-                                                          return List_Project_Card(
-                                                            userRole:    pj.userRole,
-                                                            projectName: pj.projectName,
-                                                            startDate:   pj.projectStartDate != null
-                                                                ? DateTime.parse(pj.projectStartDate!)
-                                                                : DateTime.now(),
-                                                            endDate:     pj.projectEndDate != null
-                                                                ? DateTime.parse(pj.projectEndDate!)
-                                                                : DateTime.now(),
-                                                            provinces:   pj.province != null
-                                                                ? pj.province!.split(', ')
-                                                                : [],
-                                                            onTap: () {
-                                                              if (pj.userRole == 'Editor') {
-                                                                Navigator.of(context).push(
-                                                                  User_Project_Detail_Editor_Page.route(pj),
-                                                                );
-                                                              } else {
-                                                                Navigator.of(context).push(
-                                                                  User_Project_Detail_Viewer_Page.route(pj),
-                                                                );
-                                                              }
-                                                            },
-                                                          );
-                                                        },
-                                                      );
-                                                    }
+                                                      },
+                                                    );
                                                   }
+                                                }
 
-                                                  return const SizedBox.shrink();
-                                                },
-                                              ),
+                                                return const SizedBox.shrink();
+                                              },
                                             ),
+                                          ),
 
 
-                                            // แถบสีขาวด้านล่าง
-                                            Container(
-                                              width: double.infinity,
-                                              height: 50,
-                                              decoration: const BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.only(
-                                                  bottomLeft: Radius.circular(50),
-                                                  bottomRight: Radius.circular(50),
-                                                ),
-                                              ),
-                                            ),
-
-                                          ],
-                                        ),
-                                      ), // placeholder content
-                                    ),
+                                        ],
+                                      ),
+                                    ), // placeholder content
                                   ),
                                 ),
 

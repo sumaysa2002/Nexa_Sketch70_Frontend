@@ -51,24 +51,33 @@ class _AdminMainWrapperState extends State<AdminMainWrapper> {
   }
 
   Widget _buildBottomNav(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(90, 0, 90, 70),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(50),
-        child: Container(
-          height: 80,
-          color: const Color(0xFF18181C),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _navItem(context, page: 0, label: "Home",     defaultIcon: IconlyLight.home,     filledIcon: IconlyBold.home),
-              _navItem(context, page: 1, label: "Members",     defaultIcon: IconlyLight.user,     filledIcon: IconlyBold.user_2),
-              _navItem(context, page: 2, label: "Profile",  defaultIcon: IconlyLight.profile,  filledIcon: IconlyBold.profile),
-              _navItem(context, page: 3, label: "About us", defaultIcon: IconlyLight.document, filledIcon: IconlyBold.document),
-            ],
-          ),
+    return Container(
+      width: double.infinity,
+      height: 150,
+      padding: const EdgeInsets.fromLTRB(90, 15, 90, 70),
+      decoration: const BoxDecoration(
+        color: Color(0xFF18181C),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(70),
+          topRight: Radius.circular(70),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 12,
+            offset: Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _navItem(context, page: 0, label: "Home",     defaultIcon: IconlyLight.home,     filledIcon: IconlyBold.home),
+          _navItem(context, page: 1, label: "Members",  defaultIcon: IconlyLight.user,     filledIcon: IconlyBold.user_2),
+          _navItem(context, page: 2, label: "Profile",  defaultIcon: IconlyLight.profile,  filledIcon: IconlyBold.profile),
+          _navItem(context, page: 3, label: "About us", defaultIcon: IconlyLight.document, filledIcon: IconlyBold.document),
+        ],
       ),
     );
   }
