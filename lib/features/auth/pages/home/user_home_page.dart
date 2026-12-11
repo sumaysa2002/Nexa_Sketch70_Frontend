@@ -106,7 +106,7 @@ class _User_Home_PageState extends State<User_Home_Page> {
                             decoration: const BoxDecoration(
                               color: Color(0xFF18181C),
                               image: DecorationImage(
-                                image: AssetImage('assets/images/home_bg_4.png'),
+                                image: AssetImage('assets/images/home_bg.png'),
                                 fit: BoxFit.cover,
                               ),
                             ),
