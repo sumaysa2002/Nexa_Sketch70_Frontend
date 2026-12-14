@@ -336,7 +336,7 @@ class _Admin_Project_Detail_Editor_PageState extends State<Admin_Project_Detail_
                           fontWeight: FontWeight.w700,
                         ),
 
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 20),
 
                         _InfoRow(
                           icon: Icons.location_on_rounded,

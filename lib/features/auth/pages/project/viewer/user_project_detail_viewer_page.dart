@@ -246,7 +246,7 @@ class _User_Project_Detail_Viewer_PageState extends State<User_Project_Detail_Vi
                           fontWeight: FontWeight.w700
                       ),
 
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 20),
 
                       _InfoRow(
                         icon: Icons.location_on_rounded,
