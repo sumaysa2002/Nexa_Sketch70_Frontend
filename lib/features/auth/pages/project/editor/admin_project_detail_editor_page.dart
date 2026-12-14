@@ -307,68 +307,73 @@ class _Admin_Project_Detail_Editor_PageState extends State<Admin_Project_Detail_
               offset: const Offset(0, -110),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
-                child: Container(
-                  padding: const EdgeInsets.all(30),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                // รายละเอียดโครงการ
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showProjectInfoSheet(context, _project),
+                  child: Container(
+                    padding: const EdgeInsets.all(30),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
 
-                      w_text_thai_notosansthai(
-                        name: pj.projectName,
-                        maxLines: 5,
-                        overflow: TextOverflow.ellipsis,
-                        font_Size: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
+                        w_text_thai_notosansthai(
+                          name: pj.projectName,
+                          maxLines: 5,
+                          overflow: TextOverflow.ellipsis,
+                          font_Size: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
 
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 15),
 
-                      _InfoRow(
-                        icon: Icons.location_on_rounded,
-                        color: Colors.grey,
-                        label: 'พื้นที่โครงการ',
-                        value: provinces.isEmpty ? '-' : provinces.join(', '),
-                        maxLines: 2,
-                      ),
+                        _InfoRow(
+                          icon: Icons.location_on_rounded,
+                          color: Colors.grey,
+                          label: 'พื้นที่โครงการ',
+                          value: provinces.isEmpty ? '-' : provinces.join(', '),
+                          maxLines: 2,
+                        ),
 
-                      const SizedBox(height: 15),
+                        const SizedBox(height: 15),
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _InfoRow(
-                              icon: Icons.calendar_today_rounded,
-                              color: Colors.grey,
-                              label: 'ช่วงการสำรวจ',
-                              value: '$startDate  -  $endDate',
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _InfoRow(
+                                icon: Icons.calendar_today_rounded,
+                                color: Colors.grey,
+                                label: 'ช่วงการสำรวจ',
+                                value: '$startDate  -  $endDate',
+                              ),
                             ),
-                          ),
 
-                          const SizedBox(width: 10),
+                            const SizedBox(width: 10),
 
-                          // ปุ่มประวัติการลบหมุดรังวัด
-                          _TrashHistoryButton(
-                            onPressed: () async {
-                              await Navigator.of(context).push(Deleted_Points_Page.route(_project));
-                              if (mounted) _loadPoints();
-                            },
-                          ),
+                            // ปุ่มประวัติการลบหมุดรังวัด
+                            _TrashHistoryButton(
+                              onPressed: () async {
+                                await Navigator.of(context).push(Deleted_Points_Page.route(_project));
+                                if (mounted) _loadPoints();
+                              },
+                            ),
 
-                        ],
-                      ),
+                          ],
+                        ),
 
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

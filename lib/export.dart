@@ -110,6 +110,7 @@ export 'package:nexa_sketch/features/auth/repository/trash_remote_repository.dar
 export 'package:nexa_sketch/features/widgets/date_format.dart';
 export 'package:nexa_sketch/features/widgets/phone_format.dart';
 export 'package:nexa_sketch/features/widgets/point_image_widget.dart';
+export 'package:nexa_sketch/features/widgets/project_info.dart';
 export 'package:nexa_sketch/features/widgets/session_expiry_banner.dart';
 export 'package:nexa_sketch/features/widgets/snackbar.dart';
 export 'package:nexa_sketch/features/widgets/calender/calendar.dart';
