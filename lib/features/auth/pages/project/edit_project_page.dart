@@ -679,7 +679,7 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
 
   /// ── ยืนยันก่อนออกจากหน้า ──────────────────
   Future<void> _confirmLeave() async {
-    if (_submitting) return; // กำลังบันทึกอยู่ >> ไม่ให้ออก
+    if (_submitting) return;
     FocusScope.of(context).unfocus();
     final leave = await showDialog<bool>(
       context: context,
@@ -772,9 +772,17 @@ class _Edit_Project_PageState extends State<Edit_Project_Page> {
 
                       w_text_big(
                         name: 'Edit Project',
-                        font_Size: 36,
+                        font_Size: 30,
                         color: Colors.white,
                         shadow_color: Colors.black,
+                      ),
+
+                      SizedBox(height: 4),
+
+                      w_text_thai_notosansthai(
+                          name: 'แก้ไขโครงการ',
+                          font_Size: 14,
+                          color: Colors.white70
                       ),
 
                       const SizedBox(height: 40),

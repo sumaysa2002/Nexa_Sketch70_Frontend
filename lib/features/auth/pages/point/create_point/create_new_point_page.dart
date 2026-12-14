@@ -640,7 +640,7 @@ class _CreateNewPoint_PageState extends State<CreateNewPoint_Page> {
 
                   /// Header
                   Container(
-                    height: 130,
+                    height: 150,
                     width: double.infinity,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
@@ -660,16 +660,30 @@ class _CreateNewPoint_PageState extends State<CreateNewPoint_Page> {
                       child: Stack(
                         children: [
 
-                          Center(
-                            child: Text(
-                              "New Point",
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: 'InstrumentSans',
-                                color: Colors.white,
-                                letterSpacing: 1,
-                              ),
+                          Align(
+                            alignment: const Alignment(0, 2.5),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  "Create New Point!",
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: 'InstrumentSans',
+                                    color: Colors.white,
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+
+                                SizedBox(height: 4),
+
+                                w_text_thai_notosansthai(
+                                    name: 'สร้างหมุดรังวัด',
+                                    font_Size: 14,
+                                    color: Colors.white70
+                                ),
+                              ],
                             ),
                           ),
                         ],

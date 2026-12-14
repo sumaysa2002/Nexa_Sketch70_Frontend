@@ -1095,13 +1095,15 @@ class _Edit_Point_PageState extends State<Edit_Point_Page> {
 
                   /// Header
                   Container(
-                    height: 130,
+                    height: 150,
                     width: double.infinity,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF0F0F10), Color(0xFF2A2A2D)],
+                        colors: [
+                          Color(0xFF0F0F10),
+                          Color(0xFF2A2A2D)],
                       ),
                       borderRadius: BorderRadius.only(
                         bottomLeft:  Radius.elliptical(2000, 120),
@@ -1109,14 +1111,36 @@ class _Edit_Point_PageState extends State<Edit_Point_Page> {
                       ),
                     ),
                     child: SafeArea(
-                      child: Center(
-                        child: Text(
-                          "Edit Point",
-                          style: const TextStyle(
-                            fontSize: 26, fontWeight: FontWeight.w700,
-                            fontFamily: 'InstrumentSans', color: Colors.white,
+                      child: Stack(
+                        children: [
+
+                          Align(
+                            alignment: const Alignment(0, 2.5),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  "Edit Point",
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: 'InstrumentSans',
+                                    color: Colors.white,
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+
+                                SizedBox(height: 4),
+
+                                w_text_thai_notosansthai(
+                                    name: 'แก้ไขหมุดรังวัด',
+                                    font_Size: 14,
+                                    color: Colors.white70
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
