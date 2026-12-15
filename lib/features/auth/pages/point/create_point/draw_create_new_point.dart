@@ -121,7 +121,7 @@ class _Draw_CreateNewPointState extends State<Draw_CreateNewPoint> {
   bool satellite_out = false;
   bool triangle_layer = false;
   bool triangle_line_layer = false;
-  bool cross_layer = false;
+  bool cross_layer = true;
   bool pointNameLayer = false;
 
   // scale และ offset ของ satelliteช
