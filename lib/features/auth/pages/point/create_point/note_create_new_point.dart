@@ -115,12 +115,12 @@ class _Note_CreateNewPointState extends State<Note_CreateNewPoint> {
 
   // Text
   List<Map<String, dynamic>> texts = [];
-  int? _newTextIndex; // ✅ เพิ่ม
+  int? _newTextIndex;
 
   SavedDrawing? savedDrawing;
 
   // ใช้ปากกาหรือมือ
-  bool _stylusOnlyMode = true;
+  bool _stylusOnlyMode = false;
 
   // zoom เข้า - ออก กระดาษ
   final TransformationController _transformationController = TransformationController();

@@ -152,7 +152,7 @@ class _Draw_CreateNewPointState extends State<Draw_CreateNewPoint> {
   SavedDrawing? savedDrawing;
 
   // ใช้ปากกาหรือมือ
-  bool _stylusOnlyMode = true;
+  bool _stylusOnlyMode = false;
 
   // zoom เข้า - ออก กระดาษ
   final TransformationController _transformationController = TransformationController();
