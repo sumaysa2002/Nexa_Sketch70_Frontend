@@ -69,6 +69,17 @@ class PointTaskRemoteRepository {
     }
   }
 
+  /// ── เช็คเน็ต : ไม่มีเน็ต >> ตอบทันที --- มีเน็ตแต่ต่อ server ไม่ได้ >> ไม่เกิน 5 วิ ────────────────
+  Future<bool> _serverReachable(String token) async {
+    try {
+      final results = await Connectivity().checkConnectivity();
+      if (results.contains(ConnectivityResult.none)) return false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('checkConnectivity error: $e');
+    }
+    return pingApi(token: token);
+  }
+
   /// ── อ่าน bytes จากทุก field รูปของ point ────────────────
   Future<Map<String, Uint8List?>> _readAllImageBytes(PointModel p, {
     bool onlyLocal = false,
@@ -168,8 +179,10 @@ class PointTaskRemoteRepository {
     final clientUuid = generateClientUuid();
 
     try {
-      // โครงการยังเป็น offline (id ติดลบ) ยังไม่มีบน server >> บันทึกในเครื่องเลย
-      if (projectId < 0) throw const _SaveOfflineException();
+      // โครงการยังเป็น offline (id ติดลบ) ยังไม่มีบน server >> บันทึกในเครื่อง
+      if (projectId < 0 || !await _serverReachable(token)) {
+        throw const _SaveOfflineException();
+      }
 
       var request = http.MultipartRequest(
         'POST',
@@ -441,8 +454,10 @@ class PointTaskRemoteRepository {
     List<String> removeImageFields = const [],
   }) async {
     try {
-      // หมุดที่สร้างตอน offline ยังไม่มีบน server >> แก้ในเครื่องเลย
-      if (pointId < 0) throw const _SaveOfflineException();
+      // หมุดที่สร้างตอน offline ยังไม่มีบน server >> แก้ในเครื่อง
+      if (pointId < 0 || !await _serverReachable(token)) {
+        throw const _SaveOfflineException();
+      }
 
       final point = await _updatePointRaw(
         token: token,
