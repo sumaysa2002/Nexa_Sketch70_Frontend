@@ -657,36 +657,33 @@ class _CreateNewPoint_PageState extends State<CreateNewPoint_Page> {
                       ),
                     ),
                     child: SafeArea(
-                      child: Stack(
-                        children: [
-
-                          Align(
-                            alignment: const Alignment(0, 2.5),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  "Create New Point!",
-                                  style: const TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: 'InstrumentSans',
-                                    color: Colors.white,
-                                    letterSpacing: 1,
-                                  ),
+                      bottom: false,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 28),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                "Create New Point!",
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'InstrumentSans',
+                                  color: Colors.white,
+                                  letterSpacing: 1,
                                 ),
-
-                                SizedBox(height: 4),
-
-                                w_text_thai_notosansthai(
-                                    name: 'สร้างหมุดรังวัด',
-                                    font_Size: 14,
-                                    color: Colors.white70
-                                ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 4),
+                              w_text_thai_notosansthai(
+                                name: 'สร้างหมุดรังวัด',
+                                font_Size: 14,
+                                color: Colors.white70,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
