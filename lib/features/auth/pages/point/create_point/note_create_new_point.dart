@@ -1540,10 +1540,8 @@ class _Note_CreateNewPointState extends State<Note_CreateNewPoint> {
                               onPointerDown: (event) {
                                 if (_stylusOnlyMode && event.kind != PointerDeviceKind.stylus) return;
 
+                                // ไม่ยกเลิกการเลือกข้อความตรงนี้ เพราะจะทำให้แถบเครื่องมือหายก่อนปล่อยนิ้ว
                                 FocusScope.of(context).unfocus();
-                                setState(() {
-                                  for (var t in texts) t['selected'] = false;
-                                });
 
                                 if (!isDrawing) return;
 

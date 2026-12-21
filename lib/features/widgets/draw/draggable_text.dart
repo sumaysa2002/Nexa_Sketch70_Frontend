@@ -80,7 +80,7 @@ class _WdraggableTextState extends State<WdraggableText> {
   // ขนาดของกล่องข้อความก่อน layout
   Size _bodySize = const Size(90, 44);
 
-  static const double _pad = 70.0;
+  static const double _pad = 80.0;
   static const double _baseFontSize = 24.0;
 
   double _startScale = 1.0;
