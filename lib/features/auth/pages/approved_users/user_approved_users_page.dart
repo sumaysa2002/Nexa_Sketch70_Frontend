@@ -160,21 +160,6 @@ class _User_Approved_Users_PageState extends State<User_Approved_Users_Page> {
                     ),
                   ),
 
-                  const SizedBox(width: 8),
-
-                  /// ปุ่ม refresh
-                  GestureDetector(
-                    onTap: _loadMembers,
-                    child: Container(
-                      width: 44, height: 44,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.refresh_rounded,
-                          color: Color(0xFF18181C), size: 20),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -199,7 +184,7 @@ class _User_Approved_Users_PageState extends State<User_Approved_Users_Page> {
                         size: 64, color: Colors.grey.shade300),
                     const SizedBox(height: 12),
                     const Text(
-                      'ไม่มีสมาชิกในกลุ่ม',
+                      'ไม่พบสมาชิก',
                       style: TextStyle(
                         fontSize: 16, color: Colors.grey,
                         fontFamily: 'NotoSansThai',

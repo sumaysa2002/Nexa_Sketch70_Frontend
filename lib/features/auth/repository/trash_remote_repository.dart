@@ -106,7 +106,7 @@ class TrashRemoteRepository {
     required int projectId,
   }) async {
     final res = await _send(() => http.get(
-      Uri.parse('${Constants.backendUri}/points/deleted_point/$projectId'),
+      Uri.parse('${Constants.backendUri}/points/deleted_points/$projectId'),
       headers: _headers(token),
     ));
 

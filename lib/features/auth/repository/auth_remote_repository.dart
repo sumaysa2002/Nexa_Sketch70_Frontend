@@ -44,7 +44,7 @@ class AuthRemoteRepository {
     if (purpose == 'login') {
       path = '/auth/login/resend_otp';
     } else if (purpose == 'reset_password') {
-      path = '/auth/login/reset_password/send_otp';
+      path = '/auth/reset_password/send_otp';
     } else {
       path = '/auth/signup/send_otp';
     }
@@ -149,10 +149,10 @@ class AuthRemoteRepository {
   }) async {
     try {
       final res = await http.post(
-        Uri.parse('${Constants.backendUri}/auth/login'),
+        Uri.parse('${Constants.backendUri}/auth/login/send_otp'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
-      ).timeout(const Duration(seconds: 10)); // เพิ่ม timeout 10 วินาที
+      ).timeout(const Duration(seconds: 10)); // timeout 10 วินาที
 
       if (res.statusCode != 200) {
         throw jsonDecode(res.body)['error'] ?? 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ';
@@ -170,7 +170,7 @@ class AuthRemoteRepository {
     required String hash,
   }) async {
     final res = await http.post(
-      Uri.parse('${Constants.backendUri}/auth/login/verify_otp'),
+      Uri.parse('${Constants.backendUri}/auth/login/verify_and_login'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': email,
@@ -196,7 +196,7 @@ class AuthRemoteRepository {
     required String newPassword,
   }) async {
     final res = await http.post(
-      Uri.parse('${Constants.backendUri}/auth/login/reset_password/verify_and_reset'),
+      Uri.parse('${Constants.backendUri}/auth/reset_password/verify_and_reset'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': email,
@@ -227,7 +227,7 @@ class AuthRemoteRepository {
 
       // ส่ง token ไปตรวจสอบกับ backend
       final response = await http.get(
-        Uri.parse('${Constants.backendUri}/auth/user_data'),
+        Uri.parse('${Constants.backendUri}/auth/me'),
         headers: {
           'Content-Type': 'application/json; charset=UTF-8',
           'x-auth-token': token,
@@ -325,7 +325,7 @@ class AuthRemoteRepository {
     required String newPassword,
   }) async {
     final res = await http.put(
-      Uri.parse('${Constants.backendUri}/auth/profile/reset_password'),
+      Uri.parse('${Constants.backendUri}/auth/change_password'),
       headers: {
         'Content-Type': 'application/json',
         'x-auth-token': token,
@@ -367,7 +367,7 @@ class AuthRemoteRepository {
           'Content-Type': 'application/json',
           'x-auth-token': token,
         },
-      ).timeout(const Duration(seconds: 8)); // กันรอนานตอนสัญญาณไม่ดี / wifi ไม่มีเน็ต
+      ).timeout(const Duration(seconds: 8));
 
       if (res.statusCode != 200) {
         throw jsonDecode(res.body)['error'] ?? 'ไม่สามารถดึงข้อมูลสมาชิกที่ผ่านการอนุมัติได้';
@@ -503,7 +503,7 @@ class AuthRemoteRepository {
     required int userId,
   }) async {
     final res = await http.put(
-      Uri.parse('${Constants.backendUri}/auth/approved_user/$userId'),
+      Uri.parse('${Constants.backendUri}/auth/approve_user/$userId'),
       headers: {
         'Content-Type': 'application/json',
         'x-auth-token': token,
@@ -521,7 +521,7 @@ class AuthRemoteRepository {
     required int userId,
   }) async {
     final res = await http.put(
-      Uri.parse('${Constants.backendUri}/auth/revoke_approval_user/$userId'),
+      Uri.parse('${Constants.backendUri}/auth/revoke_user/$userId'),
       headers: {
         'Content-Type': 'application/json',
         'x-auth-token': token,

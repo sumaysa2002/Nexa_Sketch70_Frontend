@@ -1,4 +1,3 @@
-import 'package:http/http.dart' as http;
 import 'package:nexa_sketch/export.dart';
 
 class Admin_Approved_Users_Page extends StatefulWidget {
@@ -100,43 +99,33 @@ class _Admin_Approved_Users_PageState extends State<Admin_Approved_Users_Page> {
     if (authState is! AuthLoggedIn) return;
 
     try {
-      final res = await http.put(
-        Uri.parse('${Constants.backendUri}/auth/revoke_approval_user/${member.id}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-auth-token': authState.userModel.token,
-        },
+      await AuthRemoteRepository().RevokeApprovalUser(
+        token:  authState.userModel.token,
+        userId: member.id,
       );
 
-      if (res.statusCode == 200) {
-        // อัปเดต cache ในเครื่อง >> offline จะเห็นป้าย "ถูกถอนการอนุมัติ" ถูกต้อง
-        try {
-          await AuthLocalRepository().markUserRevoked(member.id);
-        } catch (_) {}
+      if (mounted) {
+        setState(() {
+          _members.removeWhere((u) => u.id == member.id);
+          _expandedId = null;
+        });
 
-        if (mounted) {
-          setState(() {
-            _members.removeWhere((u) => u.id == member.id);
-            _expandedId = null;
-          });
-
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => alert_image_one_button(
-              text:         'ถอนการอนุมัติสมาชิกสำเร็จ',
-              assets_image: 'assets/images/checkmark.png',
-              text_button:  'ตกลง',
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
-            ),
-          );
-        }
-      } else {
-        _showError('ไม่สามารถถอนการอนุมัติสมาชิกได้');
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => alert_image_one_button(
+            text:         'ถอนการอนุมัติสมาชิกสำเร็จ',
+            assets_image: 'assets/images/checkmark.png',
+            text_button:  'ตกลง',
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        );
       }
+    } on String {
+      _showError('ไม่สามารถถอนการอนุมัติสมาชิกได้');
     } catch (e) {
       _showOfflineWarning();
     }
@@ -359,7 +348,7 @@ class _Admin_Approved_Users_PageState extends State<Admin_Approved_Users_Page> {
                         size: 64, color: Colors.grey.shade300),
                     const SizedBox(height: 12),
                     const Text(
-                      'ไม่มีสมาชิกในกลุ่ม',
+                      'ไม่พบสมาชิก',
                       style: TextStyle(
                         fontSize: 16, color: Colors.grey,
                         fontFamily: 'NotoSansThai',
@@ -751,47 +740,21 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
     setState(() { _isLoading = true; _error = null; });
 
     try {
-      final res = await http.get(
-        Uri.parse('${Constants.backendUri}/auth/search_users?q='),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-auth-token': widget.token,
-        },
+      final all = await AuthRemoteRepository().searchAllUsers(
+        token: widget.token,
+        query: '',
       );
 
-      if (res.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(res.body);
-        final users = data.map((item) => UserModel(
-          id:            item['id']            ?? 0,
-          titleName:     item['title_name']    ?? '',
-          firstName:     item['first_name']    ?? '',
-          lastName:      item['last_name']     ?? '',
-          phone:         '',
-          email:         item['email']         ?? '',
-          profileImg:    item['profile_img'],
-          jobPosition:   item['job_position'],
-          jobLevel:      item['job_level'],
-          jobOffice:     item['job_office'],
-          jobDepartment: item['job_department'],
-          admin:         item['admin'],
-          status:        item['status'],
-          signature:     null,
-          token:         '',
-        ))
-        // เฉพาะ user ที่ status เป็น null
-            .where((u) => u.status == null)
-            .toList();
+      // เฉพาะ user ที่ status เป็น null
+      final users = all.where((u) => u.status == null).toList();
 
-        setState(() {
-          _allUsers  = users;
-          _filtered  = _sorted(users);
-          _isLoading = false;
-        });
-      } else {
-        setState(() { _error = 'โหลดข้อมูลไม่สำเร็จ'; _isLoading = false; });
-      }
+      setState(() {
+        _allUsers  = users;
+        _filtered  = _sorted(users);
+        _isLoading = false;
+      });
     } catch (e) {
-      setState(() { _error = e.toString(); _isLoading = false; });
+      setState(() { _error = 'โหลดข้อมูลไม่สำเร็จ'; _isLoading = false; });
     }
   }
 
@@ -816,69 +779,60 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
     setState(() => _addingId = user.id);
 
     try {
-      final res = await http.put(
-        Uri.parse('${Constants.backendUri}/auth/approved_user/${user.id}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-auth-token': widget.token,
-        },
+      await AuthRemoteRepository().ApprovedUser(
+        token:  widget.token,
+        userId: user.id,
       );
 
-      if (res.statusCode == 200) {
-        // อัปเดต status
-        setState(() {
-          _addingId = null;
-          final idx = _allUsers.indexWhere((u) => u.id == user.id);
-          if (idx != -1) {
-            _allUsers[idx] = UserModel(
-              id:            user.id,
-              titleName:     user.titleName,
-              firstName:     user.firstName,
-              lastName:      user.lastName,
-              phone:         user.phone,
-              email:         user.email,
-              profileImg:    user.profileImg,
-              jobPosition:   user.jobPosition,
-              jobLevel:      user.jobLevel,
-              jobOffice:     user.jobOffice,
-              jobDepartment: user.jobDepartment,
-              admin:         'added', // mark ว่าอนุมัติแล้ว
-              status:        'user',
-              signature:     user.signature,
-              token:         '',
-            );
-            _onSearch(_searchController.text);
-          }
-        });
-
-        widget.onAdded(user);
-
-        if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => alert_image_one_button(
-              text:         'อนุมัติสมาชิกสำเร็จ',
-              assets_image: 'assets/images/checkmark.png',
-              text_button:  'ตกลง',
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
-            ),
+      // อัปเดต status
+      setState(() {
+        _addingId = null;
+        final idx = _allUsers.indexWhere((u) => u.id == user.id);
+        if (idx != -1) {
+          _allUsers[idx] = UserModel(
+            id:            user.id,
+            titleName:     user.titleName,
+            firstName:     user.firstName,
+            lastName:      user.lastName,
+            phone:         user.phone,
+            email:         user.email,
+            profileImg:    user.profileImg,
+            jobPosition:   user.jobPosition,
+            jobLevel:      user.jobLevel,
+            jobOffice:     user.jobOffice,
+            jobDepartment: user.jobDepartment,
+            admin:         'added', // mark ว่าอนุมัติแล้ว
+            status:        'user',
+            signature:     user.signature,
+            token:         '',
           );
+          _onSearch(_searchController.text);
         }
-      } else {
-        final body = jsonDecode(res.body);
-        setState(() => _addingId = null);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(body['error'] ?? 'อนุมัติสมาชิกไม่สำเร็จ'),
-              backgroundColor: Colors.grey.shade900,
-            ),
-          );
-        }
+      });
+
+      widget.onAdded(user);
+
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => alert_image_one_button(
+            text:         'อนุมัติสมาชิกสำเร็จ',
+            assets_image: 'assets/images/checkmark.png',
+            text_button:  'ตกลง',
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        );
+      }
+    } on String catch (msg) {
+      setState(() => _addingId = null);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(msg), backgroundColor: Colors.grey.shade900),
+        );
       }
     } catch (e) {
       setState(() => _addingId = null);
