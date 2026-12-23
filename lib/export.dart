@@ -78,7 +78,7 @@ export 'package:nexa_sketch/features/auth/pages/point/point_detail_viewer_page.d
 
 export 'package:nexa_sketch/features/auth/pages/profile/profile_edit_page.dart';
 export 'package:nexa_sketch/features/auth/pages/profile/profile_page.dart';
-export 'features/auth/pages/profile/profile_reset_password_page.dart';
+export 'features/auth/pages/profile/profile_change_password_page.dart';
 export 'package:nexa_sketch/features/auth/pages/profile/signature_page.dart';
 
 export 'package:nexa_sketch/features/auth/pages/project/create_new_project_page.dart';

@@ -1,20 +1,19 @@
 import 'package:nexa_sketch/export.dart';
 
-
-class Profile_Reset_Password_Page extends StatefulWidget {
+class Profile_Change_Password_Page extends StatefulWidget {
   final String email;
 
   static MaterialPageRoute route({required String email}) => MaterialPageRoute(
-    builder: (context) => Profile_Reset_Password_Page(email: email),
+    builder: (context) => Profile_Change_Password_Page(email: email),
   );
 
-  const Profile_Reset_Password_Page({super.key, required this.email});
+  const Profile_Change_Password_Page({super.key, required this.email});
 
   @override
-  State<Profile_Reset_Password_Page> createState() => _Profile_Reset_Password_PageState();
+  State<Profile_Change_Password_Page> createState() => _Profile_Change_Password_PageState();
 }
 
-class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Page> {
+class _Profile_Change_Password_PageState extends State<Profile_Change_Password_Page> {
   final currentPasswordController = TextEditingController();
   final newPasswordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
@@ -71,7 +70,6 @@ class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Pag
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
-            // ✅ แสดง error ที่ errorBorder ของช่องรหัสผ่านปัจจุบันแทน dialog
             setState(() => _currentPasswordServerError = state.error);
             formKey.currentState?.validate();
           }
@@ -112,7 +110,7 @@ class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Pag
                       children: [
 
                         w_text_big(
-                          name: 'Reset Password!',
+                          name: 'Change Password!',
                           font_Size: 40,
                           color: Colors.black,
                         ),
@@ -166,7 +164,6 @@ class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Pag
                             if (value == null || value.isEmpty) {
                               return 'กรุณาระบุรหัสผ่านปัจจุบัน';
                             }
-                            // ✅ แสดง error จาก server ตรงนี้ (ขึ้นที่ errorBorder ของช่องนี้)
                             if (_currentPasswordServerError != null) {
                               return _currentPasswordServerError;
                             }
@@ -175,21 +172,6 @@ class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Pag
                         ),
 
                         SizedBox(height: 15),
-
-                        // w_text_field_login(
-                        //   controller: newPasswordController,
-                        //   hintText: 'New Password',
-                        //   isPassword: true,
-                        //   validator: (value) {
-                        //     if (value == null || value.isEmpty) {
-                        //       return 'กรุณาระบุรหัสผ่านใหม่';
-                        //     }
-                        //     if (value.length < 6) {
-                        //       return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว';
-                        //     }
-                        //     return null;
-                        //   },
-                        // ),
 
                         text_field_login(
                           controller: newPasswordController,
@@ -258,30 +240,6 @@ class _Profile_Reset_Password_PageState extends State<Profile_Reset_Password_Pag
                             return null;
                           },
                         ),
-
-                        // const SizedBox(height: 10),
-                        //
-                        // Align(
-                        //   alignment: Alignment.centerRight,
-                        //   child: TextButton(
-                        //     onPressed: () {
-                        //       Navigator.of(context).push(Reset_Password_Page.route());
-                        //     },
-                        //     style: TextButton.styleFrom(
-                        //       padding: EdgeInsets.zero,
-                        //       minimumSize: Size.zero,
-                        //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        //     ),
-                        //     child: const Text(
-                        //       'Forgot current password?',
-                        //       style: TextStyle(
-                        //         fontSize: 14,
-                        //         fontFamily: 'NotoSansThai',
-                        //         color: Colors.grey,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
 
                         SizedBox(height: 50.0),
 

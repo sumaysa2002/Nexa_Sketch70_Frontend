@@ -62,6 +62,7 @@ class _SignupPageState extends State<SignupPage> {
   void _showProfilePicker() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -70,10 +71,21 @@ class _SignupPageState extends State<SignupPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+
+            const SizedBox(height: 12),
 
             ListTile(
-              leading: const Icon(Icons.camera_alt),
+              leading: const Icon(Icons.camera_alt_outlined),
               title: const w_text_thai_notosansthai(
                   name: "ถ่ายภาพ",
                   font_Size: 16
@@ -85,7 +97,7 @@ class _SignupPageState extends State<SignupPage> {
             ),
 
             ListTile(
-              leading: const Icon(Icons.photo_library),
+              leading: const Icon(Icons.photo_library_outlined),
               title: const w_text_thai_notosansthai(
                   name: "เลือกจากแกลอรี่",
                   font_Size: 16

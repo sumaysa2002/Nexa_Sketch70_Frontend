@@ -371,9 +371,25 @@ class _Edit_Point_PageState extends State<Edit_Point_Page> {
 
             const SizedBox(height: 8),
 
-            Text(title, style: const TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w700, fontFamily: 'NotoSansThai',
-            )),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'NotoSansThai',
+              ),
+            ),
 
             const SizedBox(height: 8),
 
@@ -398,10 +414,15 @@ class _Edit_Point_PageState extends State<Edit_Point_Page> {
                   maxHeight: 2048,
                   uiSettings: [
                     AndroidUiSettings(
-                      toolbarTitle: title, toolbarColor: const Color(0xFF18181C),
-                      toolbarWidgetColor: Colors.white, lockAspectRatio: true,
+                      toolbarTitle: title,
+                      toolbarColor: const Color(0xFF18181C),
+                      toolbarWidgetColor: Colors.white,
+                      lockAspectRatio: true,
                     ),
-                    IOSUiSettings(title: title, aspectRatioLockEnabled: true),
+                    IOSUiSettings(
+                      title: title,
+                      aspectRatioLockEnabled: true,
+                    ),
                   ],
                 );
                 if (c == null) return;
