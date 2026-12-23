@@ -1,7 +1,7 @@
 import 'package:nexa_sketch/export.dart';
 
 class TaskLocalRepository {
-  static const String _tableName = "projects";
+  static const String _tableName = "project";
 
   Database? _database;
 
@@ -14,7 +14,7 @@ class TaskLocalRepository {
   /// ── สร้างตารางใหม่ใน SQLite ──────────────────────────────────────
   Future<Database> _initDb() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, "gnss_projects.db");
+    final path = join(dbPath, "task.db");
 
     return openDatabase(
         path,
