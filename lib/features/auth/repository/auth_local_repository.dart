@@ -1,7 +1,7 @@
 import 'package:nexa_sketch/export.dart';
 
 class AuthLocalRepository {
-  String tableName = "users"; // ตาราง Users
+  String tableName = "user_profile"; // ผู้ใช้ที่ login อยู่
   Database? _database;
 
   /// ── เชื่อมต่อฐานข้อมูล (Database Singleton Pattern) ──────────────────────────────────────
@@ -24,7 +24,6 @@ class AuthLocalRepository {
       path,
       version: 5,
       onCreate: (db, version) async {
-        // ตาราง user เก็บข้อมูลผู้ใช้งาน
         await db.execute('''
           CREATE TABLE $tableName(
             id INTEGER PRIMARY KEY,
