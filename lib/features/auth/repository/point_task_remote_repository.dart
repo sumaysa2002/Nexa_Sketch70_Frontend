@@ -366,6 +366,64 @@ class PointTaskRemoteRepository {
   }
 
 
+  /// ── ดึงหมุดของโครงการจาก server แล้วเก็บลง SQLite ──────────
+  Future<void> _fetchAndCachePoints({
+    required String token,
+    required int projectId,
+  }) async {
+    final res = await http.get(
+      Uri.parse('${Constants.backendUri}/points/points/$projectId'),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-auth-token': token,
+      },
+    ).timeout(const Duration(seconds: 10));
+
+    if (res.statusCode != 200) {
+      throw ServerException(res.statusCode, 'ดึงข้อมูลหมุดรังวัดไม่สำเร็จ');
+    }
+
+    final List<dynamic> data = jsonDecode(res.body);
+    final points = data.map((e) => PointModel.fromJson(e)).toList();
+
+    // logout / เปลี่ยนบัญชีระหว่างรอ response >> ห้ามเขียนข้อมูลกลับลงเครื่อง
+    if (await SpService().getToken() != token) return;
+
+    await _local.clearPointsByProject(projectId);
+    final removedTempIds = await _local.insertPoints(points);
+    for (final id in removedTempIds) {
+      await _pendingImages.deletePointFolder(id);
+    }
+  }
+
+
+  static bool _prefetching = false;
+
+  /// ── โหลดหมุดของทุกโครงการ ──────────
+  Future<void> prefetchPoints({
+    required String token,
+    required List<int> projectIds,
+  }) async {
+    if (_prefetching) return;
+    _prefetching = true;
+    try {
+      for (final projectId in projectIds) {
+        if (projectId < 0) continue; // โครงการที่ยังไม่ sync ไม่มีบน server
+        if (await SpService().getToken() != token) return;
+        try {
+          await _fetchAndCachePoints(token: token, projectId: projectId);
+        } on ServerException catch (e) {
+          if (kDebugMode) debugPrint('[prefetchPoints] project $projectId: $e');
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[prefetchPoints] stop: $e');
+    } finally {
+      _prefetching = false;
+    }
+  }
+
+
   /// ── ดึง Point ทั้งหมดของโครงการ ──────────────────────────
   Future<List<PointModel>> getPoints({
     required String token,
@@ -375,26 +433,7 @@ class PointTaskRemoteRepository {
       // sync ข้อมูลที่ค้างก่อน
       await SyncService.instance.syncAll(token);
 
-      final res = await http.get(
-        Uri.parse('${Constants.backendUri}/points/points/$projectId'),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-auth-token': token,
-        },
-      ).timeout(const Duration(seconds: 10));
-
-      if (res.statusCode != 200) {
-        throw jsonDecode(res.body)['error'] ?? 'ดึงข้อมูลหมุดรังวัดไม่สำเร็จ';
-      }
-
-      final List<dynamic> data = jsonDecode(res.body);
-      final points = data.map((e) => PointModel.fromJson(e)).toList();
-
-      await _local.clearPointsByProject(projectId);
-      final removedTempIds = await _local.insertPoints(points);
-      for (final id in removedTempIds) {
-        await _pendingImages.deletePointFolder(id);
-      }
+      await _fetchAndCachePoints(token: token, projectId: projectId);
 
       return await _local.getPoints(projectId: projectId);
     } catch (e) {

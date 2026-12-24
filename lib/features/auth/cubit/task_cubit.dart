@@ -68,6 +68,12 @@ class TaskCubit extends Cubit<TaskState> {
       final projects = await taskRemoteRepository.getProjects(token: token);
 
       emit(GetProjectsSuccess(projects));
+
+      // โหลดหมุดของทุกโครงการ
+      unawaited(PointTaskRemoteRepository().prefetchPoints(
+        token: token,
+        projectIds: projects.map((p) => p.id).toList(),
+      ));
     } catch (e) {
       final authLocal = AuthLocalRepository();
       final currentUser = await authLocal.getUser();
