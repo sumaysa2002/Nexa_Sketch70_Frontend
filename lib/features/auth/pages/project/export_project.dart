@@ -26,6 +26,44 @@ class Export_Project {
     );
   }
 
+  /// ── เช็คอินเทอร์เน็ต ──────────────
+  static Future<bool> checkCanDownload(BuildContext context, String token) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+
+    bool ok = false;
+    try {
+      final result = await Connectivity().checkConnectivity();
+      if (!result.contains(ConnectivityResult.none)) {
+        ok = await TaskRemoteRepository().pingApi(token: token); // timeout 5 วินาที
+      }
+    } catch (_) {}
+
+    navigator.pop();
+
+    if (!ok && context.mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => alert_image_one_button(
+          text: "ไม่สามารถดาวน์โหลดข้อมูลโครงการได้\nกรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+          assets_image: "assets/images/no_wifi.png",
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          text_button: "ตกลง",
+        ),
+      );
+    }
+    return ok;
+  }
+
   /// ── โหลดรูปจาก URL ────────────────────────────────────
   static Future<pw.ImageProvider?> _loadImage(String? url, String token) async {
     if (url == null || url.trim().isEmpty) return null;

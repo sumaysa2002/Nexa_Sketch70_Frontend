@@ -131,7 +131,7 @@ class _User_Project_Detail_Editor_PageState extends State<User_Project_Detail_Ed
 
 
   /// ── Export Project ──────────────────
-  void _onExportTap() {
+  Future<void> _onExportTap() async {
     final pointState = context.read<PointTaskCubit>().state;
     final points = pointState is GetPointsSuccess
         ? pointState.points
@@ -139,6 +139,10 @@ class _User_Project_Detail_Editor_PageState extends State<User_Project_Detail_Ed
 
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthLoggedIn) return;
+
+    // เช็คอินเทอร์เน็ต
+    final canDownload = await Export_Project.checkCanDownload(context, authState.userModel.token);
+    if (!canDownload || !mounted) return;
 
     Export_Project.showExportDialog(
       context,
